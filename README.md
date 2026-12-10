@@ -22,4 +22,4 @@ The Ward-Beck Audio Tap's AMWA **NMOS IS-05** (Device Connection Management) lis
 - Tap: `modules/NMOS-IS-05.WBSps.ca` (crate in the workspace, `wbs_is05::plug()` in `host/src/main.rs`).
 - XTM: `NMOS-IS-05.WBSps.ca/` (`Is05View` in `src/views/discovery-view.ts`; its styles are NMOS IS-04's `web/is04.css`).
 
-© 2016 Tony Kuzub. Ward-Beck Systems is a trademark. Licensed under the Apache License 2.0; maintainer: 1@like.audio.
+© 2016 Tony Kuzub. Ward-Beck Systems is a trademark. Licensed under the Apache License 2.0; maintainer: i@like.audio.

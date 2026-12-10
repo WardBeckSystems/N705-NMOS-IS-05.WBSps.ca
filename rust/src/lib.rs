@@ -1,4 +1,4 @@
-// Copyright (c) 2016 Tony Kuzub, contributor and maintainer (1@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
+// Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
 //! NMOS IS-05, a rack of the Discovery bay (user, 2026-12-09: "there should also be an NMOS-04 and 05 rack... each needs
 //! a listing of all things found discovered"): every sender and receiver the IS-04 rack found (GET /api/is04, through
 //! the plugin API) whose device offers an IS-05 Connection API (`urn:x-nmos:control:sr-ctrl/…`), with what it is doing
