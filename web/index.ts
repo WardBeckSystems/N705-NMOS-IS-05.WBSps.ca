@@ -23,9 +23,10 @@
 import { ShownTimer } from '../../src/modules/visible-loop';
 import { registerApiHover, type ApiTarget } from '../../src/app/api-hover';
 import { esc, nmosModule, nmosRow, nmosFields, setFoot } from '../../src/modules/nmos';
+import { tapBase } from '../../src/core/tap-base';
 
 /** The Tap's address. Why: the face reads /api/is05 on the local Tap. */
-const DAEMON = 'http://localhost:8467';
+const DAEMON = tapBase();
 /** The time between two polls of /api/is05, in ms. Why: the poll runs only while a module of the view shows. */
 const POLL_MS = 3000;
 
