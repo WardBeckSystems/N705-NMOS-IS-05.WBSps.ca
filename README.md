@@ -1,25 +1,62 @@
 # NMOS IS-05 · WBSps.ca
 
-The Ward-Beck Audio Tap's AMWA **NMOS IS-05** (Device Connection Management) listing, as a module. It holds the face (`web/`, a tab of the XTM Discovery bay) and the Tap plugin (`rust/`, crate `wbs-is05`).
+This module lists each sender and receiver that the Ward-Beck Audio Tap finds, with the state of its AMWA **NMOS
+IS-05** (Device Connection Management) Connection API.
 
-- Lists every sender and receiver the [NMOS IS-04](https://github.com/WardBeckSystems/NMOS-IS-04.WBSps.ca) rack found, read through `GET /api/is04` (the plugin API, not a crate dependency).
-- For each whose device offers a Connection API (`urn:x-nmos:control:sr-ctrl/…`), shows what it does now from `single/<kind>/<id>/active`:
-  - lit while `master_enable` is true;
-  - a sender shows where it sends (`→ 239.69.x.x:5004`, or an IS-07 MQTT topic / WebSocket URI);
-  - a receiver shows what it takes (`← the sender's name`, or the address);
-  - otherwise OFF, or "no IS-05".
-- The one opened also shows its **staged** parameters and a sender's **transport file** (SDP).
-- Lazy: a GET names the rows on screen, and a worker reads only those (again after 3 s, while asked in the last 10 s).
-- Read only: nothing is ever PATCHed.
+- The XTM shows it as a tab of the **Discovery** bay (MOIP → DISCOVERY → IS-05).
+- The Ward-Beck Audio Tap runs it (`/api/is05`, crate `wbs-is05`).
+- The user asked for it (user, 2026-12-09: "there should also be an NMOS-04 and 05 rack... each needs a listing of
+  all things found discovered").
+
+## What it shows
+
+- Each sender and receiver that the [NMOS IS-04](https://github.com/WardBeckSystems/NMOS-IS-04.WBSps.ca) rack found.
+  The Tap reads them through `GET /api/is04` (the plugin API, not a crate dependency).
+- For each one whose device offers a Connection API (`urn:x-nmos:control:sr-ctrl/…`), what it does now, from
+  `single/<kind>/<id>/active`:
+  - It glows while `master_enable` is true.
+  - A sender shows where it sends (`→ 239.69.x.x:5004`, or an IS-07 MQTT topic or WebSocket URI).
+  - A receiver shows what it takes (`← the sender's name`, or the address).
+  - Else it shows OFF, or "no IS-05".
+- The opened one also shows its **staged** parameters and a sender's **transport file** (SDP).
+- Lazy: each GET names the rows on screen. A worker reads only those rows (each again after 3 s, while a GET asked for
+  it in the last 10 s).
+- It only reads: it never sends a PATCH.
+
+## Controls
+
+| Module | Control | What it does |
+|---|---|---|
+| IS-05 | – | The count of senders and receivers, and the Connection APIs of the rows shown |
+| SENDERS, RECEIVERS | Row | Opens the sender or receiver in CONNECTION. A second click closes it |
+| SENDERS, RECEIVERS | BACK / NEXT | Steps through the pages of 8 rows |
+| CONNECTION | – | The ACTIVE and STAGED parameters, and a sender's TRANSPORT FILE |
 
 ## API (on the Tap, `localhost:8467`)
 
     GET /api/is05?senders=<page>&receivers=<page>&node=<id>&open=<senders|receivers>/<id>
         {senders: {total, page, pages, rows: [{id, label, conn, is05, on, line, active, error}]}, receivers: {…}, open, apis}
 
+## Files
+
+| File | Job |
+|---|---|
+| `rust/src/lib.rs` | The crate root: the reply of `GET /api/is05` |
+| `rust/src/reader.rs` | The wants (the rows on screen) and the worker that reads their Connection APIs |
+| `rust/src/plugin.rs` | The plugin for the Tap host: the route and the start |
+| `rust/build.rs` | Writes the plugin's endpoint catalogue |
+| `web/index.ts` | The face: the IS-05 view (`Is05View`) |
+| `test/module-test.json` | The checks for `tools/module-test.mjs` (see [TEST.md](TEST.md)) |
+
+The face imports the NMOS list module parts through the XTM shell (`src/modules/nmos.ts`), not from
+NMOS-IS-04.WBSps.ca. Its styles are NMOS IS-04's `web/is04.css`.
+
 ## Mounted
 
-- Tap: `modules/NMOS-IS-05.WBSps.ca` (crate in the workspace, `wbs_is05::plug()` in `host/src/main.rs`).
-- XTM: `NMOS-IS-05.WBSps.ca/` (`Is05View` in `src/views/discovery-view.ts`; its styles are NMOS IS-04's `web/is04.css`).
+- Tap: `modules/NMOS-IS-05.WBSps.ca` (a crate in the workspace, `wbs_is05::plug()` in `host/src/main.rs`).
+- XTM: `NMOS-IS-05.WBSps.ca/` (`Is05View` in `src/views/discovery-view.ts`).
 
-© 2016 Tony Kuzub. Ward-Beck Systems is a trademark. Licensed under the Apache License 2.0; maintainer: i@like.audio.
+## Licence
+
+Licensed under the Apache License 2.0 (see LICENSE and NOTICE). © 2016 Tony Kuzub, contributor and maintainer
+(i@like.audio). Ward-Beck Systems is a trademark.

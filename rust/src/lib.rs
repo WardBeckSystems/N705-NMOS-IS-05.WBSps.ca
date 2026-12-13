@@ -1,103 +1,40 @@
 // Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca).
-//! NMOS IS-05, a rack of the Discovery bay (user, 2026-12-09: "there should also be an NMOS-04 and 05 rack... each needs
-//! a listing of all things found discovered"): every sender and receiver the IS-04 rack found (GET /api/is04, through
-//! the plugin API) whose device offers an IS-05 Connection API (`urn:x-nmos:control:sr-ctrl/…`), with what it is doing
-//! now: its active parameters (master_enable, where it sends or what it takes), and for the one opened its staged ones
-//! and a sender's transport file (SDP).
+//! NMOS IS-05: a rack of the Discovery bay. It lists each sender and receiver with its Connection API's state.
+//!
+//! Why: the user asked for it (user, 2026-12-09: "there should also be an NMOS-04 and 05 rack... each needs a
+//! listing of all things found discovered").
+//!
+//! The rack lists each sender and receiver that the IS-04 rack found (GET /api/is04, through the plugin API) whose
+//! device offers an IS-05 Connection API (`urn:x-nmos:control:sr-ctrl/…`). It shows what each one does now: its
+//! active parameters (master_enable, where it sends or what it takes). For the opened one, it also shows the staged
+//! parameters and a sender's transport file (SDP).
 //!
 //! GET /api/is05?senders=<page>&receivers=<page>&node=<id>&open=<senders|receivers>/<id>
 //!
-//! Lazy (the flow is the wants): a GET names the rows on screen; a worker reads only those (each again after 3 s, while
-//! asked in the last 10 s). Nothing is read with the tab off screen. Read only: nothing is ever PATCHed.
+//! Files:
+//! - lib.rs (this file): the reply of GET /api/is05.
+//! - reader.rs: the wants and the worker that reads the Connection APIs (lazy: only the rows on screen). It only
+//!   reads; it never sends a PATCH.
+//! - plugin.rs: the plugin that connects the crate to the Tap host.
 
 pub mod plugin;
+mod reader;
 pub use plugin::plug;
+pub use reader::start;
 
+use reader::state;
 use serde_json::{json, Map, Value};
 use std::collections::HashMap;
-use std::sync::{Mutex, MutexGuard, OnceLock};
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
-/// A row's IS-05 state, read again after this
-const FRESH: Duration = Duration::from_secs(3);
-/// A row not asked for this long is not read
-const WANTED_FOR: Duration = Duration::from_secs(10);
-
-#[derive(Clone, Default)]
-struct Got {
-    active: Value,
-    staged: Value,
-    sdp: Option<String>,
-    error: Option<String>,
-    at: Option<Instant>,
-}
-
-#[derive(Default)]
-struct State {
-    /// "senders/<id>" → (the Connection API, wanted at, whole: staged and SDP too)
-    wants: HashMap<String, (String, Instant, bool)>,
-    got: HashMap<String, Got>,
-}
-
-fn state() -> MutexGuard<'static, State> {
-    static S: OnceLock<Mutex<State>> = OnceLock::new();
-    S.get_or_init(Default::default).lock().unwrap_or_else(|e| e.into_inner())
-}
-
-pub fn start() {
-    std::thread::Builder::new().name("is05-read".into()).spawn(worker).ok();
-}
-
-fn agent() -> ureq::Agent {
-    ureq::AgentBuilder::new().timeout_connect(Duration::from_secs(2)).timeout(Duration::from_secs(4)).build()
-}
-
-fn get_json(a: &ureq::Agent, url: &str) -> Result<Value, String> {
-    let t = a.get(url).call().map_err(|e| e.to_string())?.into_string().map_err(|e| e.to_string())?;
-    serde_json::from_str(&t).map_err(|e| e.to_string())
-}
-
-fn read(a: &ureq::Agent, key: &str, conn: &str, whole: bool) -> Got {
-    let base = format!("{}/single/{key}", conn.trim_end_matches('/'));
-    let mut g = Got { at: Some(Instant::now()), ..Default::default() };
-    match get_json(a, &format!("{base}/active")) {
-        Ok(v) => g.active = v,
-        Err(e) => g.error = Some(e),
-    }
-    if whole && g.error.is_none() {
-        g.staged = get_json(a, &format!("{base}/staged")).unwrap_or(Value::Null);
-        if key.starts_with("senders/") {
-            g.sdp = a.get(&format!("{base}/transportfile")).call().ok().and_then(|r| r.into_string().ok());
-        }
-    }
-    g
-}
-
-fn worker() {
-    let a = agent();
-    while !wbs_common::is_shutting_down() {
-        std::thread::sleep(Duration::from_millis(250));
-        let todo: Vec<(String, String, bool)> = {
-            let mut s = state();
-            s.wants.retain(|_, (_, at, _)| at.elapsed() < WANTED_FOR);
-            let wants: Vec<(String, String, bool)> = s.wants.iter().map(|(k, (c, _, w))| (k.clone(), c.clone(), *w)).collect();
-            let keep: Vec<String> = wants.iter().map(|w| w.0.clone()).collect();
-            s.got.retain(|k, _| keep.contains(k));
-            wants.into_iter().filter(|(k, _, w)| s.got.get(k).and_then(|g| g.at).is_none_or(|t| t.elapsed() >= FRESH) || (*w && s.got.get(k).is_some_and(|g| g.staged.is_null() && g.error.is_none()))).collect()
-        };
-        for (key, conn, whole) in todo {
-            let g = read(&a, &key, &conn, whole);
-            state().got.insert(key, g);
-        }
-    }
-}
-
-/// A query value, %-encoded.
+/// Gives a query value, %-encoded. Why: is04() passes the face's query values on to /api/is04.
 fn enc(v: &str) -> String {
     v.bytes().map(|b| if b.is_ascii_alphanumeric() || b"-_.~".contains(&b) { (b as char).to_string() } else { format!("%{b:02X}") }).collect()
 }
 
-/// The page of `kind` from the IS-04 rack (GET /api/is04?kind=…).
+/// Gives the page of `kind` from the IS-04 rack (GET /api/is04?kind=…, through the plugin API).
+///
+/// Why: IS-04 finds the senders and receivers and their Connection APIs. This crate does not depend on wbs-is04.
 fn is04(kind: &str, query: &str) -> Value {
     let mut q = format!("kind={kind}");
     for k in [kind, "node", "open", "rows"] {
@@ -111,7 +48,9 @@ fn is04(kind: &str, query: &str) -> Value {
     }
 }
 
-/// An address and port from a transport_params leg.
+/// Gives "address:port" (or the address) from a transport_params leg, or None for an empty or "auto" address.
+///
+/// Why: line() shows where a sender sends and what a receiver takes.
 fn addr(tp: &Value, ip: &str, port: &str) -> Option<String> {
     let i = tp[ip].as_str().filter(|s| !s.is_empty() && *s != "auto")?;
     Some(match tp[port].as_u64() {
@@ -120,7 +59,9 @@ fn addr(tp: &Value, ip: &str, port: &str) -> Option<String> {
     })
 }
 
-/// A row's second line from its active parameters.
+/// Gives a row's second line from its active parameters: OFF, → where it sends, ← what it takes, or ON.
+///
+/// Why: the row shows what the sender or receiver does now.
 fn line(kind: &str, active: &Value, labels: &HashMap<String, String>) -> String {
     if active.is_null() {
         return String::new();
@@ -129,7 +70,7 @@ fn line(kind: &str, active: &Value, labels: &HashMap<String, String>) -> String 
         return "OFF".into();
     }
     let tp = &active["transport_params"][0];
-    // IS-07 over MQTT or WebSocket: its topic, or where to connect
+    // IS-07 over MQTT or WebSocket: the topic, or the URI to connect to.
     let event = || tp["broker_topic"].as_str().or(tp["connection_uri"].as_str()).filter(|s| !s.is_empty() && *s != "auto").map(str::to_string);
     if kind == "senders" {
         return addr(tp, "destination_ip", "destination_port").or_else(event).map(|d| format!("→ {d}")).unwrap_or_else(|| "ON".into());
@@ -140,7 +81,9 @@ fn line(kind: &str, active: &Value, labels: &HashMap<String, String>) -> String 
     addr(tp, "multicast_ip", "destination_port").or_else(|| addr(tp, "interface_ip", "destination_port")).or_else(event).map(|d| format!("← {d}")).unwrap_or_else(|| "ON".into())
 }
 
-/// GET /api/is05
+/// GET /api/is05: the pages of senders and receivers with their IS-05 state, the opened one, and the APIs shown.
+///
+/// Why: the IS-05 face polls it. Each call also names the rows on screen as wants, so that the worker reads them.
 pub fn status(query: &str) -> Value {
     let open = wbs_plugin::reply::qs_first(query, "open").filter(|o| o.contains('/'));
     let mut kinds = Map::new();
@@ -190,7 +133,7 @@ pub fn status(query: &str) -> Value {
         }
         kinds.insert(kind.into(), page);
     }
-    // the opened one, whole
+    // The opened one, whole.
     let opened = open.as_deref().and_then(|o| {
         let kind = o.split('/').next()?;
         let mut v = kinds.remove(&format!("open_{kind}"))?;

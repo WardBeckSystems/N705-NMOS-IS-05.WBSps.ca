@@ -1,0 +1,6 @@
+{
+  "rust": {"crates": ["wbs-is05"]},
+  "api": [
+    {"path": "/api/is05", "keys": ["senders", "receivers", "open", "apis"]}
+  ]
+}

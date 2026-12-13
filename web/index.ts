@@ -1,28 +1,49 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * NMOS IS-05, a tab of the Discovery bay (user, 2026-12-09: "there should also be an NMOS-04 and 05 rack... each needs
- * a listing of all things found discovered"). The TAP reads (GET /api/is05, this repo's rust/): every sender and
- * receiver the IS-04 rack found, through its device's Connection API.
+ * The face of NMOS IS-05: a tab of the Discovery bay. It shows each sender and receiver with its Connection API's
+ * state.
  *
- *   IS-05       the Connection APIs among the rows shown
- *   SENDERS     each sender, lit while it sends (master_enable): where to (→ 239.69.x.x:5004), OFF, or no IS-05
- *   RECEIVERS   each receiver, lit while it takes something: from whom (← the sender's name, or the address), OFF
- *   CONNECTION  the one opened: its active and staged parameters, a sender's transport file (SDP)
+ * Why: the user asked for it (user, 2026-12-09: "there should also be an NMOS-04 and 05 rack... each needs a listing
+ * of all things found discovered"). The Tap reads the state (GET /api/is05, rust/ in this repo): each sender and
+ * receiver that the IS-04 rack found, through its device's Connection API.
  *
- * Read only: nothing is PATCHed. The node picked on the IS-04 tab is not carried here (all of them show).
+ * The modules:
+ * - IS-05: the Connection APIs of the rows shown.
+ * - SENDERS: each sender. It glows while it sends (master_enable). The second line shows where it sends
+ *   (→ 239.69.x.x:5004), OFF, or no IS-05.
+ * - RECEIVERS: each receiver. It glows while it takes a flow. The second line shows from where (← the sender's name, or
+ *   the address), or OFF.
+ * - CONNECTION: the opened one: its active and staged parameters, and a sender's transport file (SDP).
+ *
+ * The face only reads: it never sends a PATCH. The node picked on the IS-04 tab does not apply here (all nodes show).
+ *
+ * Used by: the XTM's src/views/discovery-view.ts (Is05View).
  */
 
 import { ShownTimer } from '../../src/modules/visible-loop';
 import { registerApiHover, type ApiTarget } from '../../src/app/api-hover';
-import { esc, nmosModule, nmosRow, nmosFields, setFoot } from '../../NMOS-IS-04.WBSps.ca/web';
+import { esc, nmosModule, nmosRow, nmosFields, setFoot } from '../../src/modules/nmos';
 
+/** The Tap's address. Why: the face reads /api/is05 on the local Tap. */
 const DAEMON = 'http://localhost:8467';
+/** The time between two polls of /api/is05, in ms. Why: the poll runs only while a module of the view shows. */
 const POLL_MS = 3000;
 
-/** A transport_params leg's addresses, short. */
+/**
+ * Gives the fields of the transport_params legs, without empty and "auto" values. With two legs, each name starts with
+ * the leg's number.
+ *
+ * Why: CONNECTION shows only the addresses that are set.
+ */
 const legs = (tp: any[]): Record<string, unknown> => Object.fromEntries((tp ?? []).flatMap((leg, i) =>
   Object.entries(leg ?? {}).filter(([, v]) => v !== null && v !== '' && v !== 'auto').map(([k, v]) => [`${tp.length > 1 ? `${i + 1} · ` : ''}${k}`, v])));
 
+/**
+ * The IS-05 view: the IS-05 module, the SENDERS and RECEIVERS modules, and the CONNECTION module.
+ *
+ * Why: the Discovery bay shows this view in its IS-05 tab. The view polls the Tap only while one of its modules
+ * shows ("lazy off screen").
+ */
 export class Is05View {
   private d: any = null;
   private online: boolean | null = null;
@@ -30,8 +51,10 @@ export class Is05View {
   private open = '';
   private key = '';
 
+  /** Keeps the host element. Why: build() draws the view into it. */
   constructor(private el: HTMLElement) {}
 
+  /** Draws the view, connects the clicks and starts the poll. Why: discovery-view.ts calls it once. */
   build(): this {
     this.el.innerHTML = `
       <section class="dv-m498 nmos-tools" data-rack-break="page" data-rack-group="NMOS IS-05" aria-label="NMOS IS-05">
@@ -54,6 +77,7 @@ export class Is05View {
     return this;
   }
 
+  /** Reads GET /api/is05 (pages and the opened row) and draws the view again. Why: the face shows the Tap's state. */
   private poll(): void {
     const q = new URLSearchParams({ senders: String(this.page.senders), receivers: String(this.page.receivers) });
     if (this.open) q.set('open', this.open);
@@ -63,6 +87,7 @@ export class Is05View {
       .catch(() => { this.online = false; this.d = null; this.render(); });
   }
 
+  /** Handles BACK / NEXT and a click on a row (open, or close when open). Why: one listener serves each new draw. */
   private click(e: Event): void {
     const t = e.target as HTMLElement;
     const pg = t.closest<HTMLElement>('[data-nmos-page]');
@@ -71,6 +96,11 @@ export class Is05View {
     if (row) { this.open = this.open === row ? '' : row; this.key = ''; this.poll(); }
   }
 
+  /**
+   * Draws the count, the APIs, the lists and the CONNECTION module from the last poll.
+   *
+   * Why: the face shows the Tap's state. When nothing changed since the last draw, the function draws nothing.
+   */
   private render(): void {
     const mode = this.el.querySelector<HTMLElement>('[data-is05-mode]')!;
     if (this.online === false) {
@@ -116,6 +146,7 @@ export class Is05View {
       + (o.sdp ? `<div class="nmos-sec">TRANSPORT FILE</div><div class="nmos-sdp">${esc(o.sdp)}</div>` : '');
   }
 
+  /** Gives the Tap API of a row, for the API hover card. Why: the card shows which GET each row uses. */
   private apiOf(el: Element): ApiTarget | null {
     if (!this.el.contains(el)) return null;
     const h = el as HTMLElement, dd = h.dataset;
