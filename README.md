@@ -10,7 +10,7 @@ IS-05** (Device Connection Management) Connection API.
 
 ## What it shows
 
-- Each sender and receiver that the [NMOS IS-04](https://github.com/WardBeckSystems/NMOS-IS-04.WBSps.ca) rack found.
+- Each sender and receiver that the [NMOS IS-04](https://github.com/WardBeckSystems/NMOS-IS-04.WBSps.ca) bucket found.
   The Tap reads them through `GET /api/is04` (the plugin API, not a crate dependency).
 - For each one whose device offers a Connection API (`urn:x-nmos:control:sr-ctrl/…`), what it does now, from
   `single/<kind>/<id>/active`:
