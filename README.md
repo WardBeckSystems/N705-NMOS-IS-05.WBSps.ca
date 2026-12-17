@@ -3,9 +3,9 @@
 <!-- made:top -->
 | Module | What it does | Live module | Archive document | Core code |
 |---|---|---|---|---|
-| **N705 NMOS IS-05 APIs** | THE CONNECTION APIS OF THE LINES SHOWN | [#discovery-3](https://xtm.wbsps.ca/#discovery-3) | new module | [wbs-is05](https://github.com/WardBeckSystems/NMOS-IS-05.WBSps.ca/tree/main/rust/src) |
-| **N705 NMOS IS-05 Lists** | WHAT EACH ONE SENDS OR TAKES NOW | [#discovery-3](https://xtm.wbsps.ca/#discovery-3) | new module | [wbs-is05](https://github.com/WardBeckSystems/NMOS-IS-05.WBSps.ca/tree/main/rust/src) |
-| **N705 NMOS IS-05 Connection** | THE STATE OF ONE CONNECTION | [#discovery-3](https://xtm.wbsps.ca/#discovery-3) | new module | [wbs-is05](https://github.com/WardBeckSystems/NMOS-IS-05.WBSps.ca/tree/main/rust/src) |
+| **N705 NMOS IS-05 APIs** | THE CONNECTION APIS OF THE LINES SHOWN | [#discovery-3](https://xtm.wbsps.ca/#discovery-3) | new module | [wbs-is05](https://github.com/WardBeckSystems/N705-NMOS-IS-05.WBSps.ca/tree/main/rust/src) |
+| **N705 NMOS IS-05 Lists** | WHAT EACH ONE SENDS OR TAKES NOW | [#discovery-3](https://xtm.wbsps.ca/#discovery-3) | new module | [wbs-is05](https://github.com/WardBeckSystems/N705-NMOS-IS-05.WBSps.ca/tree/main/rust/src) |
+| **N705 NMOS IS-05 Connection** | THE STATE OF ONE CONNECTION | [#discovery-3](https://xtm.wbsps.ca/#discovery-3) | new module | [wbs-is05](https://github.com/WardBeckSystems/N705-NMOS-IS-05.WBSps.ca/tree/main/rust/src) |
 <!-- /made:top -->
 
 This module lists each sender and receiver that the Ward-Beck Audio Tap finds, with the state of its AMWA **NMOS
@@ -108,7 +108,7 @@ The Tap answers on `http://localhost:8467`. The answers below are from a Tap wit
 <!-- made:hooks -->
 ### DSP and engine
 
-Crate [`wbs-is05`](https://github.com/WardBeckSystems/NMOS-IS-05.WBSps.ca/tree/main/rust/src)
+Crate [`wbs-is05`](https://github.com/WardBeckSystems/N705-NMOS-IS-05.WBSps.ca/tree/main/rust/src)
 
 | Public item | What it does |
 |---|---|
@@ -190,7 +190,7 @@ node tools/module-test.mjs NMOS-IS-05.WBSps.ca
 
 ## What it shows
 
-- Each sender and receiver that the [NMOS IS-04](https://github.com/WardBeckSystems/NMOS-IS-04.WBSps.ca) bucket found.
+- Each sender and receiver that the [NMOS IS-04](https://github.com/WardBeckSystems/N9012-NMOS-IS-04.WBSps.ca) bucket found.
   The Tap reads them through `GET /api/is04` (the plugin API, not a crate dependency).
 - For each one whose device offers a Connection API (`urn:x-nmos:control:sr-ctrl/…`), what it does now, from
   `single/<kind>/<id>/active`:
