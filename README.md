@@ -1,4 +1,4 @@
-# NMOS IS-05 · WBSps.ca
+# N705 NMOS IS-05 · WBSps.ca
 
 This module lists each sender and receiver that the Ward-Beck Audio Tap finds, with the state of its AMWA **NMOS
 IS-05** (Device Connection Management) Connection API.
@@ -27,10 +27,24 @@ IS-05** (Device Connection Management) Connection API.
 
 | Module | Control | What it does |
 |---|---|---|
-| IS-05 | – | The count of senders and receivers, and the Connection APIs of the rows shown |
-| SENDERS, RECEIVERS | Row | Opens the sender or receiver in CONNECTION. A second click closes it |
-| SENDERS, RECEIVERS | BACK / NEXT | Steps through the pages of 8 rows |
-| CONNECTION | – | The ACTIVE and STAGED parameters, and a sender's TRANSPORT FILE |
+| IS-05 APIS | – | The count of senders and receivers, and the Connection APIs of the rows shown |
+| IS-05 SENDERS, IS-05 RECEIVERS | Row | Opens the sender or receiver in IS-05 CONNECTION. A second click closes it |
+| IS-05 SENDERS, IS-05 RECEIVERS | BACK / NEXT | Steps through the pages of 8 rows |
+| IS-05 CONNECTION | – | The ACTIVE and STAGED parameters, and a sender's TRANSPORT FILE |
+
+Each module has the model number **N705**. The foot of a module tells what it is.
+
+## How to use
+
+Open **MOIP → DISCOVERY → IS-05**, with the Tap running. Pick a sender or a receiver: IS-05 CONNECTION shows what it does
+now and what is staged. The steps of each module are in [module.json](module.json).
+
+## Reuse it
+
+- **As a crate:** `wbs-is05`. `plug()` gives a Tap host the route below. `status(query)` gives the same JSON in Rust. It
+  takes its senders and receivers from `GET /api/is04`, so the host needs the `wbs-is04` plugin too. An example that the
+  tests run is in [rust/src/lib.rs](rust/src/lib.rs).
+- **As a client:** any program can read `GET /api/is05` on the Tap. The Tap reads the devices only while something asks.
 
 ## API (on the Tap, `localhost:8467`)
 
@@ -46,6 +60,7 @@ IS-05** (Device Connection Management) Connection API.
 | `rust/src/plugin.rs` | The plugin for the Tap host: the route and the start |
 | `rust/build.rs` | Writes the plugin's endpoint catalogue |
 | `web/index.ts` | The face: the IS-05 view (`Is05View`) |
+| `module.json` | The cards of the modules: what each one is, its core code and its steps |
 | `test/module-test.json` | The checks for `tools/module-test.mjs` (see [TEST.md](TEST.md)) |
 
 The face imports the NMOS list module parts through the XTM shell (`src/modules/nmos.ts`), not from

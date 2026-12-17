@@ -16,6 +16,19 @@
 //! - reader.rs: the wants and the worker that reads the Connection APIs (lazy: only the rows on screen). It only
 //!   reads; it never sends a PATCH.
 //! - plugin.rs: the plugin that connects the crate to the Tap host.
+//!
+//! Example: the JSON of GET /api/is05 in Rust. The senders and receivers come from the `wbs-is04` plugin: the host
+//! registers both plugins, and `start()` starts the reader of the Connection APIs.
+//!
+//! ```
+//! // The same query as GET /api/is05?senders=0&receivers=0: the first page of each list.
+//! let d = wbs_is05::status("senders=0&receivers=0");
+//! println!("{} senders, {} receivers", d["senders"]["total"], d["receivers"]["total"]);
+//! for api in d["apis"].as_array().unwrap() {
+//!     println!("{} ({} lines)", api["href"], api["shown"]);
+//! }
+//! assert!(d["open"].is_null()); // no `open=senders/<id>` in the query
+//! ```
 
 pub mod plugin;
 mod reader;

@@ -1,4 +1,7 @@
 {
+  "views": [
+    {"view": "discovery", "selectors": {"#dvIs05 > .dv-m498": 2, "#dvIs05 [data-is05-list]": 2}, "text": ["N705"], "golden": false}
+  ],
   "rust": {"crates": ["wbs-is05"]},
   "api": [
     {"path": "/api/is05", "keys": ["senders", "receivers", "open", "apis"]}

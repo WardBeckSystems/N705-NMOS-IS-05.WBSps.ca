@@ -8,7 +8,7 @@
  * receiver that the IS-04 rack found, through its device's Connection API.
  *
  * The modules:
- * - IS-05: the Connection APIs of the rows shown.
+ * - APIS: the count, and the Connection APIs of the rows shown.
  * - SENDERS: each sender. It glows while it sends (master_enable). The second line shows where it sends
  *   (→ 239.69.x.x:5004), OFF, or no IS-05.
  * - RECEIVERS: each receiver. It glows while it takes a flow. The second line shows from where (← the sender's name, or
@@ -22,13 +22,15 @@
 
 import { ShownTimer } from '../../src/modules/visible-loop';
 import { registerApiHover, type ApiTarget } from '../../src/app/api-hover';
-import { esc, nmosModule, nmosRow, nmosFields, setFoot } from '../../src/modules/nmos';
+import { esc, nmosModule, nmosRow, nmosFields } from '../../src/modules/nmos';
 import { tapBase } from '../../src/core/tap-base';
 
 /** The Tap's address. Why: the face reads /api/is05 on the local Tap. */
 const DAEMON = tapBase();
 /** The time between two polls of /api/is05, in ms. Why: the poll runs only while a module of the view shows. */
 const POLL_MS = 3000;
+/** The model number at the top right of each module (user, 2026-12-17). Why: one number; the foot names each module. */
+const MODEL = 'N705';
 
 /**
  * Gives the fields of the transport_params legs, without empty and "auto" values. With two legs, each name starts with
@@ -59,7 +61,7 @@ export class Is05View {
   build(): this {
     this.el.innerHTML = `
       <section class="dv-m498 nmos-tools" data-rack-break="page" data-rack-group="NMOS IS-05" aria-label="NMOS IS-05">
-        <div class="dv-m498-top"><span>WBS</span><i class="dv-screw"></i><span>IS-05</span></div><div class="wbs-mod-does">CONNECTION</div>
+        <div class="dv-m498-top"><span>WBS</span><i class="dv-screw"></i><span>${MODEL}</span></div><div class="wbs-mod-does">IS-05 APIS</div>
         <div class="nmos-mode" data-is05-mode></div>
         <div class="dv-m498-body" data-is05-apis></div>
         <i class="dv-screw dv-screw-bottom"></i>
@@ -67,7 +69,7 @@ export class Is05View {
       <div class="dv-rack nmos-rack" data-is05-list="senders"></div>
       <div class="dv-rack nmos-rack" data-is05-list="receivers"></div>
       <section class="dv-m498 nmos-detail" data-rack-units="2" style="--rack-units:2" aria-label="The connection opened">
-        <div class="dv-m498-top"><span>WBS</span><i class="dv-screw"></i><span>IS-05</span></div><div class="wbs-mod-does" data-is05-title>CONNECTION</div>
+        <div class="dv-m498-top"><span>WBS</span><i class="dv-screw"></i><span>${MODEL}</span></div><div class="wbs-mod-does">IS-05 CONNECTION</div>
         <div class="nmos-props" data-is05-props></div>
         <i class="dv-screw dv-screw-bottom"></i>
       </section>`;
@@ -126,18 +128,15 @@ export class Is05View {
         const sub = !r.is05 ? 'no IS-05' : r.error ? 'no answer' : r.line || '…';
         return nmosRow(`data-is05-open="${k}/${esc(r.id)}"`, r.label, sub, r.on === true, this.open === `${k}/${r.id}`, `${r.id}${r.conn ? `\n${r.conn}` : ''}${r.error ? `\n${r.error}` : ''}`);
       });
-      this.el.querySelector(`[data-is05-list="${k}"]`)!.innerHTML = nmosModule('IS-05', k.toUpperCase(), rows, 'None found', { kind: k, page: v.page ?? 0, pages: v.pages ?? 1, total: v.total ?? 0 });
+      this.el.querySelector(`[data-is05-list="${k}"]`)!.innerHTML = nmosModule(MODEL, `IS-05 ${k.toUpperCase()}`, rows, 'None found', { kind: k, page: v.page ?? 0, pages: v.pages ?? 1, total: v.total ?? 0 });
     }
 
-    const title = this.el.querySelector<HTMLElement>('[data-is05-title]')!;
     const props = this.el.querySelector<HTMLElement>('[data-is05-props]')!;
     const o = d.open;
     if (!o) {
-      setFoot(title, 'CONNECTION');
       props.innerHTML = '<div class="nmos-hint">Click a sender or receiver: what it does now, what is staged, its SDP</div>';
       return;
     }
-    setFoot(title, o.label);
     const sec = (name: string, p: any) => p && typeof p === 'object'
       ? `<div class="nmos-sec">${name}</div>${nmosFields({ master_enable: p.master_enable, ...(p.sender_id !== undefined ? { sender_id: p.sender_id } : {}), ...(p.receiver_id !== undefined ? { receiver_id: p.receiver_id } : {}), ...legs(p.transport_params), ...(p.activation?.mode ? { activation: p.activation.mode } : {}) })}` : '';
     props.innerHTML = `<div class="nmos-head">${esc(o.label)}</div>`
@@ -152,7 +151,7 @@ export class Is05View {
     if (!this.el.contains(el)) return null;
     const h = el as HTMLElement, dd = h.dataset;
     if (!dd.is05Open) return null;
-    return { module: 'IS-05 NMOS', does: "Every NMOS sender and receiver found, with its IS-05 Connection API's active and staged parameters",
+    return { module: 'N705 NMOS IS-05', does: "Every NMOS sender and receiver found, with its IS-05 Connection API's active and staged parameters",
       control: h.querySelector('.dv-name')?.textContent ?? '', value: dd.is05Open, method: 'GET', path: `/api/is05?open=${dd.is05Open}`, read: '/api/is05 → open' };
   }
 }

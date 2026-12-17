@@ -12,16 +12,17 @@ The command uses [test/module-test.json](test/module-test.json). It checks these
 
 | Check | What it checks |
 |---|---|
-| `cargo test -p wbs-is05` | The crate builds (it has no unit tests) |
+| `cargo test -p wbs-is05` | The crate builds, and the example in `rust/src/lib.rs` runs |
+| The XTM, headless, on MOIP → DISCOVERY | The IS-05 tab has its modules, with N705 at the top right |
 | `GET /api/is05` (only when the Tap answers) | The keys `senders`, `receivers`, `open`, `apis` |
 
 ## Test by hand
 
-1. Open MOIP → DISCOVERY → IS-05. Make sure that the IS-05 module shows the count of senders and receivers, and the
+1. Open MOIP → DISCOVERY → IS-05. Make sure that the IS-05 APIS module shows the count of senders and receivers, and the
    Connection APIs of the rows shown.
 2. Make sure that a sender of this Tap that sends glows, and that its second line shows `→ <address>:<port>`.
 3. Make sure that a receiver that takes a flow glows, and that its second line shows `← <the sender's name>`.
-4. Click a sender. Make sure that CONNECTION shows ACTIVE, STAGED and TRANSPORT FILE (the SDP). Click it again and
+4. Click a sender. Make sure that IS-05 CONNECTION shows ACTIVE, STAGED and TRANSPORT FILE (the SDP). Click it again and
    make sure that it closes.
 5. Make sure that BACK / NEXT step through the pages when there are more than 8 rows.
 

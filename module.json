@@ -1,0 +1,56 @@
+{
+  "modules": [
+    {
+      "model": "N705",
+      "name": "NMOS IS-05 APIs",
+      "foot": "IS-05 APIS",
+      "does": "THE CONNECTION APIS OF THE LINES SHOWN",
+      "view": "discovery",
+      "archive": null,
+      "from": null,
+      "core": { "repo": "WardBeckSystems/NMOS-IS-05.WBSps.ca", "path": "rust/src", "crate": "wbs-is05" },
+      "engine": null,
+      "io": { "in": "data", "out": "none" },
+      "guide": [
+        "WATCH the count of SENDERS and RECEIVERS.",
+        "PUSH NEXT on IS-05 SENDERS.",
+        "WATCH the addresses of the devices on screen."
+      ]
+    },
+    {
+      "model": "N705",
+      "name": "NMOS IS-05 Lists",
+      "foot": ["IS-05 SENDERS", "IS-05 RECEIVERS"],
+      "does": "WHAT EACH ONE SENDS OR TAKES NOW",
+      "view": "discovery",
+      "archive": null,
+      "from": null,
+      "core": { "repo": "WardBeckSystems/NMOS-IS-05.WBSps.ca", "path": "rust/src", "crate": "wbs-is05" },
+      "engine": null,
+      "io": { "in": "data", "out": "none" },
+      "guide": [
+        "PUSH NEXT to see more lines.",
+        "WATCH the key. Lit means it is on.",
+        "PICK a line.",
+        "WATCH its state show in IS-05 CONNECTION."
+      ]
+    },
+    {
+      "model": "N705",
+      "name": "NMOS IS-05 Connection",
+      "does": "THE STATE OF ONE CONNECTION",
+      "view": "discovery",
+      "archive": null,
+      "from": null,
+      "core": { "repo": "WardBeckSystems/NMOS-IS-05.WBSps.ca", "path": "rust/src", "crate": "wbs-is05" },
+      "engine": null,
+      "io": { "in": "data", "out": "none" },
+      "guide": [
+        "PICK a line in IS-05 SENDERS.",
+        "WATCH ACTIVE. It does this now.",
+        "WATCH STAGED. This is what comes next.",
+        "WATCH TRANSPORT FILE. This is its SDP."
+      ]
+    }
+  ]
+}
