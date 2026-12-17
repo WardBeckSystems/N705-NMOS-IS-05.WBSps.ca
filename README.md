@@ -205,7 +205,7 @@ node tools/module-test.mjs NMOS-IS-05.WBSps.ca
 
 ## API (on the Tap, `localhost:8467`)
 
-GET /api/is05?senders=<page>&receivers=<page>&node=<id>&open=<senders|receivers>/<id>
+    GET /api/is05?senders=<page>&receivers=<page>&node=<id>&open=<senders|receivers>/<id>
         {senders: {total, page, pages, rows: [{id, label, conn, is05, on, line, active, error}]}, receivers: {…}, open, apis}
 
 ## Files
