@@ -1,6 +1,6 @@
 {
   "views": [
-    {"view": "discovery", "selectors": {"#dvIs05 > .dv-m498": 2, "#dvIs05 [data-is05-list]": 2}, "text": ["N705"], "golden": false}
+    {"view": "discovery", "tab": "NMOS IS-05", "minModules": 2, "models": ["N705"], "selectors": {"#dvIs05 > .dv-m498": 2, "#dvIs05 [data-is05-list]": 2}}
   ],
   "rust": {"crates": ["wbs-is05"]},
   "api": [

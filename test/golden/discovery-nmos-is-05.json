@@ -1,0 +1,17 @@
+{
+  "view": "discovery-nmos-is-05",
+  "modules": [
+    {
+      "model": "N705",
+      "keys": 0,
+      "lit": [],
+      "dm": []
+    },
+    {
+      "model": "N705",
+      "keys": 0,
+      "lit": [],
+      "dm": []
+    }
+  ]
+}
