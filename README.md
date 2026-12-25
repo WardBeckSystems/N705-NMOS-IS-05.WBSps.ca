@@ -141,12 +141,12 @@ The example [rust/src/lib.rs](rust/src/lib.rs):
 
 ```rust
 // The same query as GET /api/is05?senders=0&receivers=0: the first page of each list.
-let d = wbs_is05::status("senders=0&receivers=0");
-println!("{} senders, {} receivers", d["senders"]["total"], d["receivers"]["total"]);
-for api in d["apis"].as_array().unwrap() {
+let reply = wbs_is05::status("senders=0&receivers=0");
+println!("{} senders, {} receivers", reply["senders"]["total"], reply["receivers"]["total"]);
+for api in reply["apis"].as_array().unwrap() {
     println!("{} ({} lines)", api["href"], api["shown"]);
 }
-assert!(d["open"].is_null()); // no `open=senders/<id>` in the query
+assert!(reply["open"].is_null()); // no `open=senders/<id>` in the query
 ```
 
 Build and test:
@@ -206,7 +206,21 @@ node tools/module-test.mjs NMOS-IS-05.WBSps.ca
 ## API (on the Tap, `localhost:8467`)
 
     GET /api/is05?senders=<page>&receivers=<page>&node=<id>&open=<senders|receivers>/<id>
-        {senders: {total, page, pages, rows: [{id, label, conn, is05, on, line, active, error}]}, receivers: {…}, open, apis}
+        {senders: {total, page, pages, rows: [{id, label, conn, is05, on, line, active, error}]}, receivers: {…},
+         open: null | {label, conn, active, staged, sdp, error, …}, apis: [{href, shown}]}
+
+| Query | Meaning |
+|---|---|
+| `senders`, `receivers` | The page of each list, from 0 |
+| `node` | Only the senders and receivers of this NMOS node |
+| `open` | `senders/<id>` or `receivers/<id>`: also gives `staged` and, for a sender, the SDP (Session Description Protocol) |
+| `rows` | The rows on a page (default 8, max. 200) |
+
+The module has no `POST` route. The first answer can have no `active` value: the Tap reads it after the request.
+
+```sh
+curl -s 'localhost:8467/api/is05?senders=0&receivers=0'
+```
 
 ## Files
 
@@ -227,6 +241,38 @@ NMOS-IS-04.WBSps.ca. Its styles are NMOS IS-04's `web/is04.css`.
 
 - Tap: `modules/NMOS-IS-05.WBSps.ca` (a crate in the workspace, `wbs_is05::plug()` in `host/src/main.rs`).
 - XTM: `NMOS-IS-05.WBSps.ca/` (`Is05View` in `src/views/discovery-view.ts`).
+
+## MIDI 2.0
+
+The profile is a draft: [midi/README.md](midi/README.md) and [midi/profile.json](midi/profile.json). MIDI means Musical
+Instrument Digital Interface. The module has no parameter, so the profile lists no device.
+
+## Install
+
+This module is part of the [Ward-Beck Audio Tap](https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap). You do not
+install it alone.
+
+1. Install the Tap. On Linux:
+
+   ```sh
+   curl -LO https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap/releases/latest/download/ward-beck-audio-tap-linux.tar.gz
+   tar xzf ward-beck-audio-tap-linux.tar.gz
+   cd ward-beck-audio-tap-linux
+   bash install.sh
+   ```
+
+2. Or build the Tap from source:
+
+   ```sh
+   git clone --recursive https://github.com/WardBeckSystems/Ward-Beck-Audio-Tap && cd Ward-Beck-Audio-Tap
+   linux/run.sh       # build and run
+   linux/install.sh   # install your build as a user service
+   ```
+
+3. Make sure that the Tap answers: `curl -s localhost:8467/api/is05`.
+4. Open <https://xtm.wbsps.ca>. The face is part of the XTM.
+
+The Linux build is the proven build. The Windows and macOS builds are developer previews.
 
 ## Licence
 
