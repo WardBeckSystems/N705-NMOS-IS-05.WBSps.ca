@@ -170,3 +170,35 @@ pub fn status(query: &str) -> Value {
     apis.sort_by_key(|api| api["href"].as_str().unwrap_or("").to_string());
     json!({ "senders": kinds.remove("senders"), "receivers": kinds.remove("receivers"), "open": opened, "apis": apis })
 }
+
+#[cfg(test)]
+mod tests {
+    use super::line;
+    use serde_json::{json, Value};
+    use std::collections::HashMap;
+
+    /// A sender's second line says where it sends: an address and port, or the topic of an event sender.
+    #[test]
+    fn line_of_a_sender() {
+        let labels = HashMap::new();
+        let shown = |active: Value| line("senders", &active, &labels);
+        assert_eq!(shown(Value::Null), "");
+        assert_eq!(shown(json!({ "master_enable": false })), "OFF");
+        assert_eq!(shown(json!({ "master_enable": true, "transport_params": [{ "destination_ip": "auto" }] })), "ON");
+        assert_eq!(shown(json!({ "master_enable": true, "transport_params": [{ "destination_ip": "multicast-group", "destination_port": 5004 }] })), "→ multicast-group:5004");
+        assert_eq!(shown(json!({ "master_enable": true, "transport_params": [{ "broker_topic": "x-nmos/events" }] })), "→ x-nmos/events");
+    }
+
+    /// A receiver's second line names the sender it takes; without a known sender it gives the address.
+    #[test]
+    fn line_of_a_receiver() {
+        let labels = HashMap::from([("sender-one".to_string(), "Studio microphone".to_string())]);
+        let shown = |active: Value| line("receivers", &active, &labels);
+        assert_eq!(shown(json!({ "master_enable": true, "sender_id": "sender-one" })), "← Studio microphone");
+        assert_eq!(
+            shown(json!({ "master_enable": true, "sender_id": "unknown", "transport_params": [{ "multicast_ip": null, "interface_ip": "interface-address", "destination_port": 5004 }] })),
+            "← interface-address:5004"
+        );
+        assert_eq!(shown(json!({ "master_enable": true })), "ON");
+    }
+}

@@ -12,7 +12,7 @@ The command uses [test/module-test.json](test/module-test.json). It checks these
 
 | Check | What it checks |
 |---|---|
-| `cargo test -p wbs-is05` | The crate builds, and the example in `rust/src/lib.rs` runs |
+| `cargo test -p wbs-is05` | The crate builds; the unit tests of the second line of a row and the example in `rust/src/lib.rs` pass |
 | The XTM, headless, on MOIP → DISCOVERY | The IS-05 tab has its modules, with N705 at the top right |
 | `GET /api/is05` (only when the Tap answers) | The keys `senders`, `receivers`, `open`, `apis` |
 
