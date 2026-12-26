@@ -31,3 +31,11 @@ The command uses [test/module-test.json](test/module-test.json). It checks these
 5. Make sure that BACK / NEXT step through the pages when there are more than 8 rows.
 
 Last test by hand: not recorded in this repo.
+
+## Test this repository alone
+
+A clone of this repository is enough: the shared crates come from git.
+
+```sh
+cargo test --locked --manifest-path rust/Cargo.toml
+```
