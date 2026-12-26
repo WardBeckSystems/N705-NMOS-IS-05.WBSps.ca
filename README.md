@@ -11,7 +11,7 @@
 This module lists each sender and receiver that the Ward-Beck Audio Tap finds, with the state of its AMWA **NMOS
 IS-05** (Device Connection Management) Connection API.
 
-- The XTM shows it as a tab of the **Discovery** bay (MOIP → DISCOVERY → IS-05).
+- The XTM shows it as a tab of the **Discovery** bay (NMOS → NMOS IS-05).
 - The Ward-Beck Audio Tap runs it (`/api/is05`, crate `wbs-is05`).
 - The user asked for it (user, 2026-12-09: "there should also be an NMOS-04 and 05 rack... each needs a listing of
   all things found discovered").
@@ -64,7 +64,7 @@ Open the XTM at [#discovery-3](https://xtm.wbsps.ca/#discovery-3).
 4. WATCH TRANSPORT FILE. This is its SDP.
 <!-- /made:use -->
 
-Open **MOIP → DISCOVERY → IS-05**, with the Tap running. Pick a sender or a receiver: IS-05 CONNECTION shows what it does
+Open **NMOS → NMOS IS-05**, with the Tap running. Pick a sender or a receiver: IS-05 CONNECTION shows what it does
 now and what is staged. The steps of each module are in [module.json](module.json).
 
 ## Controls
