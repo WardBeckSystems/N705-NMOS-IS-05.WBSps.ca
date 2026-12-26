@@ -23,6 +23,7 @@
 
 import { ShownTimer } from '../../src/modules/visible-loop';
 import { registerApiHover, type ApiTarget } from '../../src/app/api-hover';
+import { noteNmosNames, rowTaken, wantedRow } from '../../src/app/find-names';
 import { esc as escapeHtml, nmosModule, nmosRow, nmosFields } from '../../src/modules/nmos';
 import { tapBase } from '../../src/core/tap-base';
 
@@ -78,17 +79,21 @@ export class Is05View {
     registerApiHover((element) => this.apiOf(element));
     const timer = new ShownTimer(POLL_MILLISECONDS, () => this.poll());
     this.host.querySelectorAll('.nmos-tools, .nmos-detail').forEach((module) => timer.watch(module));
+    // FIND picked a sender or receiver (XTM#324): it opens at once when this view is drawn already.
+    window.addEventListener('xtm-find-row', () => { if (wantedRow('is05')) this.poll(); });
     return this;
   }
 
   /** Reads GET /api/is05 (pages and the opened row) and draws the view again. Why: the face shows the Tap's state. */
   private poll(): void {
+    const wanted = wantedRow('is05');
+    if (wanted) { rowTaken('is05'); this.open = wanted; this.key = ''; }
     const parameters = new URLSearchParams({ senders: String(this.page.senders), receivers: String(this.page.receivers) });
     if (this.open) parameters.set('open', this.open);
     fetch(`${DAEMON}/api/is05?${parameters}`, { cache: 'no-store' })
       .then((response) => (response.ok ? response.json() : Promise.reject(response.status)))
-      .then((reply) => { this.online = true; this.reply = reply; this.render(); })
-      .catch(() => { this.online = false; this.reply = null; this.render(); });
+      .then((reply) => { this.online = true; this.reply = reply; noteNmosNames(reply); this.render(); })
+      .catch(() => { this.online = false; this.reply = null; noteNmosNames(null); this.render(); });
   }
 
   /** Handles BACK / NEXT and a click on a row (open, or close when open). Why: one listener serves each new draw. */
