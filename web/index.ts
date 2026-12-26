@@ -24,7 +24,8 @@
 import { ShownTimer } from '../../src/modules/visible-loop';
 import { registerApiHover, type ApiTarget } from '../../src/app/api-hover';
 import { noteNmosNames, rowTaken, wantedRow } from '../../src/app/find-names';
-import { esc as escapeHtml, nmosModule, nmosRow, nmosFields } from '../../src/modules/nmos';
+import { nmosModule, nmosRow, nmosFields } from '../../src/modules/nmos';
+import { escapeMarkup } from '../../src/core/escape-markup';
 import { tapBase } from '../../src/core/tap-base';
 
 /** The Tap's address. Why: the face reads /api/is05 on the local Tap. */
@@ -125,14 +126,14 @@ export class Is05View {
     const totalOf = (kind: string) => reply[kind]?.total ?? 0;
     mode.textContent = `${totalOf('senders')} SENDERS · ${totalOf('receivers')} RECEIVERS`;
     this.host.querySelector('[data-is05-apis]')!.innerHTML = (reply.apis ?? []).map((api: any) =>
-      `<div class="nmos-api" title="${escapeHtml(api.href)}">${escapeHtml(String(api.href).replace(/^https?:\/\//, '').replace(/\/x-nmos\/connection\/.*$/, ''))}</div>`).join('') || '<div class="dv-empty">No Connection API among these</div>';
+      `<div class="nmos-api" title="${escapeMarkup(api.href)}">${escapeMarkup(String(api.href).replace(/^https?:\/\//, '').replace(/\/x-nmos\/connection\/.*$/, ''))}</div>`).join('') || '<div class="dv-empty">No Connection API among these</div>';
 
     for (const kind of ['senders', 'receivers']) {
       const list = reply[kind] ?? { rows: [], total: 0, page: 0, pages: 1 };
       this.page[kind] = list.page ?? 0;
       const rows = (list.rows ?? []).map((row: any) => {
         const sub = !row.is05 ? 'no IS-05' : row.error ? 'no answer' : row.line || '…';
-        return nmosRow(`data-is05-open="${kind}/${escapeHtml(row.id)}"`, row.label, sub, row.on === true, this.open === `${kind}/${row.id}`, `${row.id}${row.conn ? `\n${row.conn}` : ''}${row.error ? `\n${row.error}` : ''}`);
+        return nmosRow(`data-is05-open="${kind}/${escapeMarkup(row.id)}"`, row.label, sub, row.on === true, this.open === `${kind}/${row.id}`, `${row.id}${row.conn ? `\n${row.conn}` : ''}${row.error ? `\n${row.error}` : ''}`);
       });
       this.host.querySelector(`[data-is05-list="${kind}"]`)!.innerHTML = nmosModule(MODEL, `IS-05 ${kind.toUpperCase()}`, rows, 'None found', { kind, page: list.page ?? 0, pages: list.pages ?? 1, total: list.total ?? 0 });
     }
@@ -145,11 +146,11 @@ export class Is05View {
     }
     const section = (name: string, parameters: any) => parameters && typeof parameters === 'object'
       ? `<div class="nmos-sec">${name}</div>${nmosFields({ master_enable: parameters.master_enable, ...(parameters.sender_id !== undefined ? { sender_id: parameters.sender_id } : {}), ...(parameters.receiver_id !== undefined ? { receiver_id: parameters.receiver_id } : {}), ...legs(parameters.transport_params), ...(parameters.activation?.mode ? { activation: parameters.activation.mode } : {}) })}` : '';
-    fields.innerHTML = `<div class="nmos-head">${escapeHtml(opened.label)}</div>`
+    fields.innerHTML = `<div class="nmos-head">${escapeMarkup(opened.label)}</div>`
       + (opened.conn ? '' : '<div class="nmos-hint">Its device offers no IS-05 Connection API</div>')
-      + (opened.error ? `<div class="dv-err">${escapeHtml(opened.error)}</div>` : '')
+      + (opened.error ? `<div class="dv-err">${escapeMarkup(opened.error)}</div>` : '')
       + section('ACTIVE', opened.active) + section('STAGED', opened.staged)
-      + (opened.sdp ? `<div class="nmos-sec">TRANSPORT FILE</div><div class="nmos-sdp">${escapeHtml(opened.sdp)}</div>` : '');
+      + (opened.sdp ? `<div class="nmos-sec">TRANSPORT FILE</div><div class="nmos-sdp">${escapeMarkup(opened.sdp)}</div>` : '');
   }
 
   /** Gives the Tap API of a row, for the API hover card. Why: the card shows which GET each row uses. */
