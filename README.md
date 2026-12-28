@@ -1,5 +1,32 @@
 # N705 NMOS IS-05 · WBSps.ca
 
+<!-- made:blocks -->
+## Block diagrams
+
+Solid lines: audio or data. Dotted lines: side chain or control. What each block does: [BLOCKS.md](BLOCKS.md).
+
+### N705 NMOS IS-05 APIs, Lists and Connection
+
+```mermaid
+flowchart LR
+    N705__request(["GET /api/is05"])
+    N705__rows["IS-04 ROWS"]
+    N705__wants[("WANTED ROWS")]
+    N705__reader["CONNECTION READER"]
+    N705__got[("LAST READINGS")]
+    N705__line["ROW TEXT"]
+    N705__reply(["REPLY JSON"])
+    N705__request --> N705__rows
+    N705__rows --> N705__line
+    N705__got --> N705__line
+    N705__line --> N705__reply
+    N705__reader --> N705__got
+    N705__rows -.-> N705__wants
+    N705__wants -.-> N705__reader
+```
+
+<!-- /made:blocks -->
+
 <!-- made:top -->
 | Module | What it does | Live module | Archive document | Core code |
 |---|---|---|---|---|

@@ -1,0 +1,95 @@
+{"format": 1, "devices": [
+{
+ "device": "N705",
+ "title": "NMOS IS-05 APIs, Lists and Connection",
+ "plugin": "is05",
+ "source": [
+  "rust/src/plugin.rs",
+  "rust/src/lib.rs",
+  "rust/src/reader.rs"
+ ],
+ "blocks": [
+  {
+   "id": "request",
+   "label": "GET /api/is05",
+   "role": "input",
+   "does": "Pages of senders and receivers, picked node and the opened one",
+   "parameters": []
+  },
+  {
+   "id": "rows",
+   "label": "IS-04 ROWS",
+   "role": "processor",
+   "does": "Asks GET /api/is04 for senders and receivers and their IS-05 control address (sr-ctrl)",
+   "parameters": []
+  },
+  {
+   "id": "wants",
+   "label": "WANTED ROWS",
+   "role": "store",
+   "does": "Only rows on screen; dropped 10 s after the last ask",
+   "parameters": []
+  },
+  {
+   "id": "reader",
+   "label": "CONNECTION READER",
+   "role": "processor",
+   "does": "Wakes each 250 ms, reads a row again after 3 s: active, and for the opened one staged and SDP; 2 s connect, 4 s reply; never PATCHes",
+   "parameters": []
+  },
+  {
+   "id": "got",
+   "label": "LAST READINGS",
+   "role": "store",
+   "does": "Active, staged, transport file and error of each wanted row",
+   "parameters": []
+  },
+  {
+   "id": "line",
+   "label": "ROW TEXT",
+   "role": "processor",
+   "does": "OFF, destination, source or ON from the first transport leg",
+   "parameters": []
+  },
+  {
+   "id": "reply",
+   "label": "REPLY JSON",
+   "role": "output",
+   "does": "Senders, receivers, the opened connection and the APIs shown",
+   "parameters": []
+  }
+ ],
+ "connections": [
+  [
+   "request",
+   "rows"
+  ],
+  [
+   "rows",
+   "line"
+  ],
+  [
+   "got",
+   "line"
+  ],
+  [
+   "line",
+   "reply"
+  ],
+  [
+   "reader",
+   "got"
+  ],
+  [
+   "rows",
+   "wants",
+   "control"
+  ],
+  [
+   "wants",
+   "reader",
+   "control"
+  ]
+ ]
+}
+]}
