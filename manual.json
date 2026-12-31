@@ -1,0 +1,184 @@
+{
+  "modules": [
+    {
+      "model": "N705",
+      "name": "NMOS IS-05 APIs",
+      "purpose": "This module counts the senders and receivers and shows which devices let you see their connections. NMOS IS-05 is the standard for the connection of a sender to a receiver.",
+      "works": "The Audio Tap takes the senders and receivers from NMOS IS-04. For each line on screen in the two lists, it asks the Connection API (Application Programming Interface) of that device. This module shows the addresses of those devices only. It changes when you turn a page.",
+      "controls": [
+        {
+          "name": "Count screen",
+          "does": "Shows the total number of SENDERS and RECEIVERS.",
+          "match": [
+            "[data-is05-mode]"
+          ]
+        },
+        {
+          "name": "Address list",
+          "does": "Shows the address and port of each Connection API in use by the lines on screen. Hold the pointer on a line to read the full address.",
+          "match": [
+            "[data-is05-apis]"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "find the control address of a device",
+          "steps": [
+            "Push NEXT on IS-05 SENDERS until the device shows.",
+            "Read the addresses in this module.",
+            "Hold the pointer on an address to read all of it."
+          ],
+          "result": "You have the address that a controller uses to make connections."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The count screen shows NO TAP.",
+          "cause": "The Audio Tap does not run on this computer.",
+          "remedy": "Start the Ward-Beck Audio Tap on this computer. If you do not have it, push the NO TAP screen to download it."
+        },
+        {
+          "sign": "The list shows “No Connection API among these”.",
+          "cause": "The devices of the lines on screen do not offer IS-05.",
+          "remedy": "Turn to another page, or control those devices in their own way."
+        },
+        {
+          "sign": "The count is 0.",
+          "cause": "NMOS IS-04 found no senders or receivers.",
+          "remedy": "Go to the NMOS IS-04 tab, and add the address of the device there."
+        }
+      ]
+    },
+    {
+      "model": "N705",
+      "name": "NMOS IS-05 Lists",
+      "purpose": "These two modules, IS-05 SENDERS and IS-05 RECEIVERS, show what each sender sends and what each receiver takes now. Use them to see the connections of the network.",
+      "works": "The Audio Tap reads the active state of the 8 lines on screen every 3 s. A sender shows the address that it sends to. A receiver shows the name of the sender or the address that it takes. The modules only read: they do not make or break a connection.",
+      "controls": [
+        {
+          "name": "List",
+          "does": "Shows 8 lines on a page. The key of a line lights while the sender or receiver is on. The second line shows → and the destination, or ← and the source. It shows OFF when it is not on. Push a line to open it.",
+          "match": [
+            ".dv-m498-body"
+          ]
+        },
+        {
+          "name": "BACK and NEXT",
+          "where": "Shown when there are more than 8 lines",
+          "does": "Turn the pages. The words between them show the lines and the total."
+        }
+      ],
+      "tasks": [
+        {
+          "title": "see what a receiver takes",
+          "steps": [
+            "Find the receiver in IS-05 RECEIVERS. Push NEXT if necessary.",
+            "Look at the key of the line.",
+            "Read the words after ← on the second line."
+          ],
+          "result": "You see the name of the sender, or the address of the stream."
+        },
+        {
+          "title": "compare a sender with its receiver",
+          "steps": [
+            "Push the sender in IS-05 SENDERS.",
+            "Read the destination address and port in IS-05 CONNECTION.",
+            "Push the receiver in IS-05 RECEIVERS.",
+            "Compare the address and the port."
+          ],
+          "result": "The two are connected when the addresses and ports are the same and both keys are lit."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "A line shows “no IS-05”.",
+          "cause": "Its device has no Connection API.",
+          "remedy": "Look at the settings page of the device itself."
+        },
+        {
+          "sign": "A line shows “no answer”.",
+          "cause": "The device has a Connection API, but it did not answer in time.",
+          "remedy": "Hold the pointer on the line and read the cause. Then look at the network of the device."
+        },
+        {
+          "sign": "A line shows … for some seconds.",
+          "cause": "The Tap has not read that line yet.",
+          "remedy": "Wait. The Tap reads a new page after you open it."
+        }
+      ]
+    },
+    {
+      "model": "N705",
+      "name": "NMOS IS-05 Connection",
+      "purpose": "This module shows the full connection of one sender or receiver. Use it when a stream does not arrive and you must compare addresses, ports and settings.",
+      "works": "ACTIVE is what the device does now. STAGED is what it will do at the next activation. A sender also has a transport file: the SDP (Session Description Protocol) text that a receiver needs. The Audio Tap reads all three from the device while the line is open.",
+      "controls": [
+        {
+          "name": "ACTIVE",
+          "does": "Shows master_enable and the addresses and ports in use now. A stream with two network paths shows 1 · and 2 · before the names.",
+          "match": [
+            "[data-is05-props]"
+          ]
+        },
+        {
+          "name": "STAGED",
+          "does": "Shows the same settings as they will be after the next activation.",
+          "match": [
+            "[data-is05-props]"
+          ]
+        },
+        {
+          "name": "TRANSPORT FILE",
+          "where": "Only for a sender that gives an SDP",
+          "does": "Shows the SDP text of a sender.",
+          "match": [
+            ".nmos-sdp"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "copy the stream description of a sender",
+          "steps": [
+            "Push the sender in IS-05 SENDERS.",
+            "Go down to TRANSPORT FILE.",
+            "Select the text and copy it.",
+            "Paste it in the receiver that has no NMOS."
+          ],
+          "result": "The receiver has the address, port, format and clock of the stream."
+        },
+        {
+          "title": "check a change before it goes on air",
+          "steps": [
+            "Push the sender or receiver in its list.",
+            "Read ACTIVE.",
+            "Read STAGED.",
+            "Look for a difference in the address, the port or master_enable."
+          ],
+          "result": "You know what the next activation will change."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The screen shows “Its device offers no IS-05 Connection API”.",
+          "cause": "The device supports discovery only.",
+          "remedy": "Use the settings page of the device."
+        },
+        {
+          "sign": "A red text shows in place of the settings.",
+          "cause": "The device refused the question or did not answer.",
+          "remedy": "Read the text. Then make sure that this computer can reach the address in IS-05 APIS."
+        },
+        {
+          "sign": "ACTIVE is correct, but the receiver has no sound.",
+          "cause": "master_enable is false, or the network blocks the stream.",
+          "remedy": "Read master_enable at both ends. Then make sure that the switch passes the multicast address."
+        }
+      ],
+      "notes": [
+        "This module cannot change a connection. Use an NMOS controller for that."
+      ]
+    }
+  ]
+}

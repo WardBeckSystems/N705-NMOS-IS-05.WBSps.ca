@@ -43,6 +43,139 @@ IS-05** (Device Connection Management) Connection API.
 - The user asked for it (user, 2026-12-09: "there should also be an NMOS-04 and 05 rack... each needs a listing of
   all things found discovered").
 
+## Manual
+
+<!-- made:manual -->
+The same manual is in the console: put the pointer on the module and press **?**.
+
+- N705 NMOS IS-05 APIs
+- N705 NMOS IS-05 Lists
+- N705 NMOS IS-05 Connection
+
+### N705 NMOS IS-05 APIs
+
+#### What it is for
+
+This module counts the senders and receivers and shows which devices let you see their connections. NMOS IS-05 is the standard for the connection of a sender to a receiver.
+
+#### How it works
+
+The Audio Tap takes the senders and receivers from NMOS IS-04. For each line on screen in the two lists, it asks the Connection API (Application Programming Interface) of that device. This module shows the addresses of those devices only. It changes when you turn a page.
+
+#### On the face
+
+| No. | Control | What it does |
+|---|---|---|
+| 1 | **Count screen** | Shows the total number of SENDERS and RECEIVERS. |
+| 2 | **Address list** | Shows the address and port of each Connection API in use by the lines on screen. Hold the pointer on a line to read the full address. |
+
+#### How to find the control address of a device
+
+1. Push NEXT on IS-05 SENDERS until the device shows.
+2. Read the addresses in this module.
+3. Hold the pointer on an address to read all of it.
+
+**Result:** You have the address that a controller uses to make connections.
+
+#### If something is wrong
+
+| What you see or hear | Why | What to do |
+|---|---|---|
+| The count screen shows NO TAP. | The Audio Tap does not run on this computer. | Start the Ward-Beck Audio Tap on this computer. If you do not have it, push the NO TAP screen to download it. |
+| The list shows “No Connection API among these”. | The devices of the lines on screen do not offer IS-05. | Turn to another page, or control those devices in their own way. |
+| The count is 0. | NMOS IS-04 found no senders or receivers. | Go to the NMOS IS-04 tab, and add the address of the device there. |
+
+### N705 NMOS IS-05 Lists
+
+#### What it is for
+
+These two modules, IS-05 SENDERS and IS-05 RECEIVERS, show what each sender sends and what each receiver takes now. Use them to see the connections of the network.
+
+#### How it works
+
+The Audio Tap reads the active state of the 8 lines on screen every 3 s. A sender shows the address that it sends to. A receiver shows the name of the sender or the address that it takes. The modules only read: they do not make or break a connection.
+
+#### On the face
+
+| No. | Control | What it does |
+|---|---|---|
+| 1 | **List** | Shows 8 lines on a page. The key of a line lights while the sender or receiver is on. The second line shows → and the destination, or ← and the source. It shows OFF when it is not on. Push a line to open it. |
+| 2 | **BACK and NEXT** | Shown when there are more than 8 lines. Turn the pages. The words between them show the lines and the total. |
+
+#### How to see what a receiver takes
+
+1. Find the receiver in IS-05 RECEIVERS. Push NEXT if necessary.
+2. Look at the key of the line.
+3. Read the words after ← on the second line.
+
+**Result:** You see the name of the sender, or the address of the stream.
+
+#### How to compare a sender with its receiver
+
+1. Push the sender in IS-05 SENDERS.
+2. Read the destination address and port in IS-05 CONNECTION.
+3. Push the receiver in IS-05 RECEIVERS.
+4. Compare the address and the port.
+
+**Result:** The two are connected when the addresses and ports are the same and both keys are lit.
+
+#### If something is wrong
+
+| What you see or hear | Why | What to do |
+|---|---|---|
+| A line shows “no IS-05”. | Its device has no Connection API. | Look at the settings page of the device itself. |
+| A line shows “no answer”. | The device has a Connection API, but it did not answer in time. | Hold the pointer on the line and read the cause. Then look at the network of the device. |
+| A line shows … for some seconds. | The Tap has not read that line yet. | Wait. The Tap reads a new page after you open it. |
+
+### N705 NMOS IS-05 Connection
+
+#### What it is for
+
+This module shows the full connection of one sender or receiver. Use it when a stream does not arrive and you must compare addresses, ports and settings.
+
+#### How it works
+
+ACTIVE is what the device does now. STAGED is what it will do at the next activation. A sender also has a transport file: the SDP (Session Description Protocol) text that a receiver needs. The Audio Tap reads all three from the device while the line is open.
+
+#### On the face
+
+| No. | Control | What it does |
+|---|---|---|
+| 1 | **ACTIVE** | Shows master\_enable and the addresses and ports in use now. A stream with two network paths shows 1 · and 2 · before the names. |
+| 2 | **STAGED** | Shows the same settings as they will be after the next activation. |
+| 3 | **TRANSPORT FILE** | Only for a sender that gives an SDP. Shows the SDP text of a sender. |
+
+#### How to copy the stream description of a sender
+
+1. Push the sender in IS-05 SENDERS.
+2. Go down to TRANSPORT FILE.
+3. Select the text and copy it.
+4. Paste it in the receiver that has no NMOS.
+
+**Result:** The receiver has the address, port, format and clock of the stream.
+
+#### How to check a change before it goes on air
+
+1. Push the sender or receiver in its list.
+2. Read ACTIVE.
+3. Read STAGED.
+4. Look for a difference in the address, the port or master\_enable.
+
+**Result:** You know what the next activation will change.
+
+#### If something is wrong
+
+| What you see or hear | Why | What to do |
+|---|---|---|
+| The screen shows “Its device offers no IS-05 Connection API”. | The device supports discovery only. | Use the settings page of the device. |
+| A red text shows in place of the settings. | The device refused the question or did not answer. | Read the text. Then make sure that this computer can reach the address in IS-05 APIS. |
+| ACTIVE is correct, but the receiver has no sound. | master\_enable is false, or the network blocks the stream. | Read master\_enable at both ends. Then make sure that the switch passes the multicast address. |
+
+#### Good to know
+
+- This module cannot change a connection. Use an NMOS controller for that.
+<!-- /made:manual -->
+
 ## Front
 
 <!-- made:front -->
