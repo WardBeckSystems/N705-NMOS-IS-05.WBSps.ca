@@ -203,25 +203,7 @@ Hold the model number N705 for 0.6 s: the board opens.
 <!-- made:use -->
 Open the XTM at [#discovery-3](https://xtm.wbsps.ca/#discovery-3).
 
-**N705 NMOS IS-05 APIs**
-
-1. WATCH the count of SENDERS and RECEIVERS.
-2. PUSH NEXT on IS-05 SENDERS.
-3. WATCH the addresses of the devices on screen.
-
-**N705 NMOS IS-05 Lists**
-
-1. PUSH NEXT to see more lines.
-2. WATCH the key. Lit means it is on.
-3. PICK a line.
-4. WATCH its state show in IS-05 CONNECTION.
-
-**N705 NMOS IS-05 Connection**
-
-1. PICK a line in IS-05 SENDERS.
-2. WATCH ACTIVE. It does this now.
-3. WATCH STAGED. This is what comes next.
-4. WATCH TRANSPORT FILE. This is its SDP.
+The steps of each job are in the [Manual](#manual).
 <!-- /made:use -->
 
 Open **NMOS → NMOS IS-05**, with the Tap running. Pick a sender or a receiver: IS-05 CONNECTION shows what it does
