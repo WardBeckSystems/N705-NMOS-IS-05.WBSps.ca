@@ -51,16 +51,33 @@ pub fn start() {
     std::thread::Builder::new().name("is05-read".into()).spawn(worker).ok();
 }
 
-/// Makes the HTTP (HyperText Transfer Protocol) agent of the worker (2 seconds to connect, 4 seconds for a reply). Why: a dead API must not stop the worker.
+/// The most bytes of one reply. Why: the address of an API comes from the network, and each row on screen keeps its
+/// replies. The active state of a sender has about one kilobyte.
+const LARGEST_REPLY: u64 = 256 * 1024;
+
+/// Makes the HTTP (HyperText Transfer Protocol) agent of the worker (2 seconds to connect, 4 seconds for a reply). Why: a
+/// dead API must not stop the worker. It follows no redirect: a device on the network must not send the Tap to another host.
 fn agent() -> ureq::Agent {
-    ureq::AgentBuilder::new().timeout_connect(Duration::from_secs(2)).timeout(Duration::from_secs(4)).build()
+    ureq::AgentBuilder::new().timeout_connect(Duration::from_secs(2)).timeout(Duration::from_secs(4)).redirects(0).build()
 }
 
-/// Gets one URL (Uniform Resource Locator) as JSON (JavaScript Object Notation). Why: read() gets the active and the
-/// staged parameters with it.
+/// Gets one URL (Uniform Resource Locator) as text, at most LARGEST_REPLY. Why: get_json() and the SDP use it.
+fn get_text(agent: &ureq::Agent, url: &str) -> Result<String, String> {
+    let response = agent.get(url).call().map_err(|error| error.to_string())?;
+    if response.status() >= 300 {
+        return Err(format!("{url}: status code {}", response.status()));
+    }
+    let mut bytes = Vec::new();
+    std::io::Read::read_to_end(&mut std::io::Read::take(response.into_reader(), LARGEST_REPLY + 1), &mut bytes).map_err(|error| error.to_string())?;
+    if bytes.len() as u64 > LARGEST_REPLY {
+        return Err(format!("{url}: the reply is larger than {LARGEST_REPLY} bytes"));
+    }
+    Ok(String::from_utf8_lossy(&bytes).into_owned())
+}
+
+/// Gets one URL as JSON (JavaScript Object Notation). Why: read() gets the active and the staged parameters with it.
 fn get_json(agent: &ureq::Agent, url: &str) -> Result<Value, String> {
-    let text = agent.get(url).call().map_err(|error| error.to_string())?.into_string().map_err(|error| error.to_string())?;
-    serde_json::from_str(&text).map_err(|error| error.to_string())
+    serde_json::from_str(&get_text(agent, url)?).map_err(|error| error.to_string())
 }
 
 /// Reads one row's `single/<kind>/<id>/active`. When `whole` is true, it also reads `staged` and a sender's
@@ -77,7 +94,7 @@ fn read(agent: &ureq::Agent, key: &str, connection_api: &str, whole: bool) -> Go
     if whole && got.error.is_none() {
         got.staged = get_json(agent, &format!("{base}/staged")).unwrap_or(Value::Null);
         if key.starts_with("senders/") {
-            got.sdp = agent.get(&format!("{base}/transportfile")).call().ok().and_then(|response| response.into_string().ok());
+            got.sdp = get_text(agent, &format!("{base}/transportfile")).ok();
         }
     }
     got
@@ -103,5 +120,36 @@ fn worker() {
             let got = read(&agent, &key, &connection_api, whole);
             state().got.insert(key, got);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::{Read, Write};
+
+    /// A reply that is too large and a redirect are errors; a small reply is read.
+    #[test]
+    fn a_large_reply_and_a_redirect_are_refused() {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let base = format!("http://{}", listener.local_addr().unwrap());
+        std::thread::spawn(move || {
+            for mut stream in listener.incoming().flatten() {
+                let mut request = [0u8; 1024];
+                let length = stream.read(&mut request).unwrap_or(0);
+                let request = String::from_utf8_lossy(&request[..length]).into_owned();
+                let answer = if request.starts_with("GET /elsewhere") {
+                    "HTTP/1.1 302 Found\r\nLocation: /small\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".to_string()
+                } else {
+                    let count = if request.starts_with("GET /large") { LARGEST_REPLY as usize } else { 1 };
+                    format!("HTTP/1.1 200 OK\r\nConnection: close\r\n\r\n\"{}\"", "a".repeat(count))
+                };
+                let _ = stream.write_all(answer.as_bytes());
+            }
+        });
+        let agent = agent();
+        assert_eq!(get_json(&agent, &format!("{base}/small")), Ok(Value::from("a")));
+        assert!(get_json(&agent, &format!("{base}/large")).unwrap_err().contains("larger than"));
+        assert!(get_json(&agent, &format!("{base}/elsewhere")).unwrap_err().contains("302"));
     }
 }
