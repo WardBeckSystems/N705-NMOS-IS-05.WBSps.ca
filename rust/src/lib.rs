@@ -52,7 +52,7 @@ fn percent_encode(value: &str) -> String {
 fn is04(kind: &str, query: &str) -> Value {
     let mut is04_query = format!("kind={kind}");
     for key in [kind, "node", "open", "rows"] {
-        if let Some(value) = wbs_plugin::reply::qs_first(query, key) {
+        if let Some(value) = wbs_plugin::reply::query_value(query, key) {
             is04_query.push_str(&format!("&{key}={}", percent_encode(&value)));
         }
     }
@@ -100,7 +100,7 @@ fn line(kind: &str, active: &Value, labels: &HashMap<String, String>) -> String 
 ///
 /// Why: the IS-05 face polls it. Each call also names the rows on screen as wants, so that the worker reads them.
 pub fn status(query: &str) -> Value {
-    let open = wbs_plugin::reply::qs_first(query, "open").filter(|opened| opened.contains('/'));
+    let open = wbs_plugin::reply::query_value(query, "open").filter(|opened| opened.contains('/'));
     let mut kinds = Map::new();
     let mut apis: HashMap<String, usize> = HashMap::new();
     let mut labels: HashMap<String, String> = HashMap::new();
